@@ -100,6 +100,14 @@ namespace ERP_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "الفئة الافتراضية للمنتجات",
+                            Name = "افتراضي"
+                        });
                 });
 
             modelBuilder.Entity("ERP_System.Models.Customer", b =>
@@ -230,14 +238,25 @@ namespace ERP_System.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<int?>("ReorderLevel")
                         .HasColumnType("int");
 
-                    b.Property<string>("SKU")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("UnitPrice")
@@ -1002,7 +1021,7 @@ namespace ERP_System.Migrations
                     b.HasOne("ERP_System.Models.Product", "Product")
                         .WithMany("StockLevels")
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ERP_System.Models.Warehouse", "Warehouse")
