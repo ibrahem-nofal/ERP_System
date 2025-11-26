@@ -741,6 +741,10 @@ namespace ERP_System.Migrations
                     b.Property<int?>("DefaultStore")
                         .HasColumnType("int");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<bool?>("IsActiveBuy")
                         .HasColumnType("bit");
 
@@ -1041,32 +1045,80 @@ namespace ERP_System.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Address")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ManagerName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("OtherDetails")
-                        .IsRequired()
+                    b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OpeningHours")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Stores");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.StoreImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("ImageData")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("StoreImages");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.StorePhone", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int?>("StoreManager")
+                    b.Property<int>("StoreId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StoreManager");
+                    b.HasIndex("StoreId");
 
-                    b.ToTable("Stores");
+                    b.ToTable("StorePhones");
                 });
 
             modelBuilder.Entity("ERP_System.Models.Supplier", b =>
@@ -1561,13 +1613,26 @@ namespace ERP_System.Migrations
                     b.Navigation("InvoiceSale");
                 });
 
-            modelBuilder.Entity("ERP_System.Models.Store", b =>
+            modelBuilder.Entity("ERP_System.Models.StoreImage", b =>
                 {
-                    b.HasOne("ERP_System.Models.Employee", "Manager")
-                        .WithMany()
-                        .HasForeignKey("StoreManager");
+                    b.HasOne("ERP_System.Models.Store", "Store")
+                        .WithMany("Images")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("Manager");
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.StorePhone", b =>
+                {
+                    b.HasOne("ERP_System.Models.Store", "Store")
+                        .WithMany("Phones")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("ERP_System.Models.SupplierPhone", b =>
@@ -1621,6 +1686,13 @@ namespace ERP_System.Migrations
             modelBuilder.Entity("ERP_System.Models.JournalEntry", b =>
                 {
                     b.Navigation("Details");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.Store", b =>
+                {
+                    b.Navigation("Images");
+
+                    b.Navigation("Phones");
                 });
 
             modelBuilder.Entity("ERP_System.Models.Supplier", b =>
