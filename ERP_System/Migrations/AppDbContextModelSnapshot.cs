@@ -119,11 +119,12 @@ namespace ERP_System.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalBalance")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ParentCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -1251,8 +1252,7 @@ namespace ERP_System.Migrations
                         .WithMany("Children")
                         .HasForeignKey("ParentCode")
                         .HasPrincipalKey("Code")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
                 });
