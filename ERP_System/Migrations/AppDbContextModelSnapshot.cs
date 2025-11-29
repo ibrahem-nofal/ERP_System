@@ -479,7 +479,6 @@ namespace ERP_System.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("TotalPrice")
@@ -512,10 +511,10 @@ namespace ERP_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AssignedBy")
+                    b.Property<int?>("AssignedBy")
                         .HasColumnType("int");
 
-                    b.Property<int>("AssignedByEmployeeId")
+                    b.Property<int?>("AssignedByEmployeeId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("DateCreated")
@@ -528,7 +527,6 @@ namespace ERP_System.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("InvType")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsPostpaid")
@@ -564,9 +562,11 @@ namespace ERP_System.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("StoreId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<int?>("SupplierId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalAmount")
@@ -613,7 +613,6 @@ namespace ERP_System.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -651,12 +650,14 @@ namespace ERP_System.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("CustomerId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("DelegateId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("DeliveryDate")
@@ -666,7 +667,6 @@ namespace ERP_System.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("InvType")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -701,10 +701,10 @@ namespace ERP_System.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Remarks")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("StoreId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalAmount")
@@ -730,6 +730,71 @@ namespace ERP_System.Migrations
 
                             t.HasCheckConstraint("CK_InvoiceSaleHeader_PayStatus", "[PayStatus] IN ('open', 'closed')");
                         });
+                });
+
+            modelBuilder.Entity("ERP_System.Models.InvoiceTransferDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("HeaderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HeaderId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("InvoiceTransferDetails");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.InvoiceTransferHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssignedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FromStoreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ToStoreId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedBy");
+
+                    b.HasIndex("FromStoreId");
+
+                    b.HasIndex("ToStoreId");
+
+                    b.ToTable("InvoiceTransferHeaders");
                 });
 
             modelBuilder.Entity("ERP_System.Models.Item", b =>
@@ -959,11 +1024,9 @@ namespace ERP_System.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("PaymentMethod")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Remarks")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -1406,9 +1469,7 @@ namespace ERP_System.Migrations
                 {
                     b.HasOne("ERP_System.Models.Employee", "AssignedByEmployee")
                         .WithMany()
-                        .HasForeignKey("AssignedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AssignedByEmployeeId");
 
                     b.HasOne("ERP_System.Models.InvoicePurchaseHeader", "RefInvoice")
                         .WithMany()
@@ -1417,11 +1478,15 @@ namespace ERP_System.Migrations
 
                     b.HasOne("ERP_System.Models.Store", "Store")
                         .WithMany()
-                        .HasForeignKey("StoreId");
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("ERP_System.Models.Supplier", "Supplier")
                         .WithMany()
-                        .HasForeignKey("SupplierId");
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("AssignedByEmployee");
 
@@ -1468,12 +1533,14 @@ namespace ERP_System.Migrations
                     b.HasOne("ERP_System.Models.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP_System.Models.DelegateMember", "Delegate")
                         .WithMany()
                         .HasForeignKey("DelegateId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP_System.Models.InvoiceSaleHeader", "RefInvoice")
                         .WithMany()
@@ -1483,7 +1550,8 @@ namespace ERP_System.Migrations
                     b.HasOne("ERP_System.Models.Store", "Store")
                         .WithMany()
                         .HasForeignKey("StoreId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("AssignedByEmployee");
 
@@ -1494,6 +1562,51 @@ namespace ERP_System.Migrations
                     b.Navigation("RefInvoice");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.InvoiceTransferDetail", b =>
+                {
+                    b.HasOne("ERP_System.Models.InvoiceTransferHeader", "Header")
+                        .WithMany("Details")
+                        .HasForeignKey("HeaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ERP_System.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Header");
+
+                    b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.InvoiceTransferHeader", b =>
+                {
+                    b.HasOne("ERP_System.Models.Employee", "AssignedByEmployee")
+                        .WithMany()
+                        .HasForeignKey("AssignedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_System.Models.Store", "FromStore")
+                        .WithMany()
+                        .HasForeignKey("FromStoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_System.Models.Store", "ToStore")
+                        .WithMany()
+                        .HasForeignKey("ToStoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedByEmployee");
+
+                    b.Navigation("FromStore");
+
+                    b.Navigation("ToStore");
                 });
 
             modelBuilder.Entity("ERP_System.Models.Item", b =>
@@ -1708,6 +1821,11 @@ namespace ERP_System.Migrations
                     b.Navigation("Logins");
 
                     b.Navigation("Phones");
+                });
+
+            modelBuilder.Entity("ERP_System.Models.InvoiceTransferHeader", b =>
+                {
+                    b.Navigation("Details");
                 });
 
             modelBuilder.Entity("ERP_System.Models.Item", b =>
